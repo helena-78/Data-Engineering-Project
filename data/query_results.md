@@ -4,7 +4,7 @@ Results of the last run (2026-11-22, ClickHouse 26.8.43.13, 863,233 rows in gold
 
 ### Q1. Which industries have the highest median revenue growth (2024 -> 2025)?
 
-`sql/queries/q1_median_revenue_growth_by_industry.sql`, 19 rows, 129 ms
+`sql/queries/q1_median_revenue_growth_by_industry.sql`, 19 rows, 139 ms
 
 | section_code | section_name | n_companies | median_revenue_growth_pct |
 |---|---|---|---|
@@ -28,7 +28,7 @@ _4 more rows not shown._
 
 ### Q2. Which industries have the highest median operating margin (2025)?
 
-`sql/queries/q2_median_operating_margin_by_industry.sql`, 19 rows, 37 ms
+`sql/queries/q2_median_operating_margin_by_industry.sql`, 19 rows, 46 ms
 
 | section_code | section_name | n_companies | median_operating_margin_pct |
 |---|---|---|---|
@@ -52,7 +52,7 @@ _4 more rows not shown._
 
 ### Q3. How does revenue per employee differ by employee size band (2025)?
 
-`sql/queries/q3_revenue_per_employee_by_size_band.sql`, 4 rows, 32 ms
+`sql/queries/q3_revenue_per_employee_by_size_band.sql`, 4 rows, 37 ms
 
 | band_label | n_companies | median_revenue_per_employee_eur |
 |---|---|---|
@@ -63,7 +63,7 @@ _4 more rows not shown._
 
 ### Q4. How does the median operating margin vary by company size (2025)?
 
-`sql/queries/q4_median_operating_margin_by_size_band.sql`, 4 rows, 36 ms
+`sql/queries/q4_median_operating_margin_by_size_band.sql`, 4 rows, 39 ms
 
 | band_label | n_companies | median_operating_margin_pct |
 |---|---|---|
@@ -74,7 +74,7 @@ _4 more rows not shown._
 
 ### Q5. Which companies grew revenue from 2024 to 2025 while their operating margin declined?
 
-`sql/queries/q5_revenue_up_margin_down.sql`, 50 rows, 219 ms
+`sql/queries/q5_revenue_up_margin_down.sql`, 50 rows, 277 ms
 
 | registry_code | company_name | revenue_growth_pct | operating_margin_2024_pct | operating_margin_2025_pct | n_matching |
 |---|---|---|---|---|---|

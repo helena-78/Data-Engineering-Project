@@ -49,7 +49,7 @@ Details: `docs/pipeline_contracts.md`, why ClickHouse: `docs/report/architecture
 | Path | What |
 |---|---|
 | `docker-compose.yml`, `airflow/Dockerfile`, `.env.example` | the stack (ClickHouse 26.8, Airflow 2.10.5, dbt 1.11 in its own venv) |
-| `airflow/dags/` | `bronze_sample_load` (sample), ingestion DAG(s), `dbt_refresh_gold` |
+| `airflow/dags/` | `bronze_sample_load` (sample), `rik_ingestion` (full RIK files), `dbt_refresh_gold` |
 | `scripts/load_bronze.py`, `scripts/bronze_schema.py` | bronze loader and the file-to-table contract |
 | `scripts/dq_bronze.py` | data-quality checks on bronze (Airflow task `dq_check_bronze`) |
 | `scripts/run_queries.py` | runs Q1 to Q5 and writes the results as Markdown |
@@ -95,10 +95,32 @@ access for the first build and for the RIK downloads.
 
 4. Full run (real RIK files)
 
-   Trigger the ingestion DAG in the UI or with `airflow dags trigger <ingestion DAG id>`
-   [ingestion DAG id and its parameters: Olena]. It downloads the files of `RIK_FILE_VERSION` for the years in
-   `RIK_YEARS` into `data/raw/`, loads them into bronze, runs `dq_check_bronze` and triggers `dbt_refresh_gold`.
-   A rerun for the same year replaces that year's partition, so it does not create duplicates.
+   Set `RIK_FILE_VERSION` and `RIK_YEARS` in `.env`. If you change them while
+   Airflow is running, apply the new settings with `docker compose up -d`.
+   Wait for any sample run and its dbt refresh to finish before starting full
+   ingestion, since both DAGs write to the same bronze tables.
+
+   ```bash
+   docker compose exec airflow-scheduler airflow dags trigger rik_ingestion
+   ```
+
+   `download_rik_files` fetches report metadata, EMTAK revenue, and one report
+   elements ZIP per configured year from RIK. The versioned ZIPs are cached in
+   `data/raw/<RIK_FILE_VERSION>/`. The daily company basic ZIP is refreshed in
+   `data/raw/company_basic/` on each new run.
+
+   `load_rik_bronze` replaces the partition for each report elements year and
+   replaces the full snapshot for the other three sources. Rerunning the same
+   inputs replaces the previous rows without appending another copy.
+
+   `dq_check_bronze` runs after the loads and uses their Airflow XCom stats to
+   check for duplicate report IDs before ClickHouse can collapse them. Once DQ
+   passes, `trigger_dbt_refresh_gold` starts `dbt_refresh_gold` and waits for it
+   to finish.
+
+   The verified run for version `31102026` and years 2022–2025 loaded seven ZIPs
+   into four bronze tables. All blocking quality checks passed, four warnings
+   were logged, and the dbt refresh succeeded.
 
 5. Rebuild gold from scratch (for example after a model change)
 
@@ -311,7 +333,8 @@ _40 more rows not shown._
 
 ![dbt_refresh_gold](docs/screenshots/airflow_dbt_refresh_gold.png)
 
-[Ingestion DAG screenshot: Olena, `docs/screenshots/airflow_ingestion.png`]
+`rik_ingestion` (full RIK files):
+![rik_ingestion](docs/screenshots/airflow_ingestion.png)
 
 [dbt lineage graph (`dbt docs generate`, then the lineage view): `docs/screenshots/dbt_lineage.png`]
 
