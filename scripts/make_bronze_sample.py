@@ -115,7 +115,11 @@ def fetch_zip(key: str, version: str, year, suffixes: dict, cache_dir: Path, loc
         local = cache_dir / name.rsplit("/", 1)[-1]
         try:
             log.info("downloading %s", url)
-            with urllib.request.urlopen(url, timeout=120) as resp, open(str(local) + ".part", "wb") as out:
+            request = urllib.request.Request(
+                url,
+                headers={"User-Agent": "UT-Data-Engineering-Project/1.0"},
+            )
+            with urllib.request.urlopen(request, timeout=120) as resp, open(str(local) + ".part", "wb") as out:
                 shutil.copyfileobj(resp, out, length=1 << 20)
             os.replace(str(local) + ".part", local)
             return local
