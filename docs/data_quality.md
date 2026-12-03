@@ -99,9 +99,8 @@ Written against `docs/pipeline_contracts.md` and `docs/surrogate_keys.md`:
 `fact_company_year(company_year_key, company_id, company_key, year_key, industry_key, size_band_key,
 report_id, revenue, assets, cash, avg_fte)`, `dim_company(company_key, registry_code, valid_from, valid_to,
 is_current)`, `dim_year(year_key, year)`, `dim_industry(industry_key, section_code)`,
-`dim_size_band(size_band_key, band_code)`. A singular test that refers to a model that does not exist yet
-is skipped by dbt with a warning, so the tests switch on by themselves when the models are merged.
-If a column is named differently, change the test or tell Melih.
+`dim_size_band(size_band_key, band_code)`. All of these models are now merged, and the names match.
+If a column is renamed later, change the test or tell Melih.
 
 ## How it was tested (15 Nov 2026)
 
