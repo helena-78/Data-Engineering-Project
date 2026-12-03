@@ -41,8 +41,9 @@ same engine, partition key and `ORDER BY` as `bronze.rik_report_elements`, 4 par
 `median()` is not faster here, and it is approximate (reservoir sampling): its 2025 value was 14,839
 against the exact 15,063, about 1.5 % off. So the queries use the exact function.
 
-Q1 to Q5 on the gold tables of the sample (1,959 fact rows) take 6 to 25 ms each (`scripts/run_queries.py`
-prints the time per query).
+Q1 to Q5 on the full gold tables (863,233 fact rows, run of 22 Nov 2026) take 37 to 277 ms each
+(`data/query_results.md`; `scripts/run_queries.py` prints the time per query). On the sample (1,959 fact rows)
+they took 6 to 25 ms.
 
 What this does not show: a measured PostgreSQL run. No PostgreSQL server was available on the test machine,
 so the comparison below is by design, not by benchmark.
@@ -72,11 +73,11 @@ Partition pruning on its own is not unique to ClickHouse: PostgreSQL has declara
 pruning too. The difference for us is the combination of column storage, compression and vectorised
 aggregate functions, which is what makes full-population medians cheap.
 
-## Suggestion for the fact table
+## Fact table layout
 
-Our queries filter the fact by year and group by industry or size band. `PARTITION BY` the report year and
-an `ORDER BY` that starts with the year would let the year filter skip data in the fact as it does in
-bronze. With `ORDER BY company_year_key` (a hash) the year filter can not use the index.
+Our queries filter the fact by year and group by industry or size band. The fact is built with
+`PARTITION BY year` and `ORDER BY (industry_key, size_band_key, company_id)`, so a year filter reads only
+that year's part, and rows of one industry and size band are stored together.
 
 ## References
 
