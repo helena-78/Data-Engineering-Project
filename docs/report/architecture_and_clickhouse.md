@@ -19,7 +19,7 @@ The three medallion layers are separate ClickHouse databases (`bronze`, `silver`
 
 ## Changes since Project 1
 
-Project 1 proposed Apache Iceberg for the raw and staging data and Apache Superset and OpenMetadata for presentation and metadata. In the implemented pipeline all three layers live in ClickHouse, and Superset and OpenMetadata are not part of the current stack. [To confirm with the team: the reasons for dropping Iceberg, Superset and OpenMetadata.] The star schema from Project 1 is kept, but its integer keys are replaced by hash keys and its foreign-key constraints by dbt relationship tests, because ClickHouse has neither sequences nor enforced foreign keys.
+Project 1 proposed Apache Iceberg for the raw and staging data and Apache Superset and OpenMetadata for presentation and metadata. In the implemented pipeline all three layers live in ClickHouse, and Superset and OpenMetadata are not part of the current stack. At our data size one ClickHouse instance holds all three layers, so a separate Iceberg lake adds no value, and dashboards and a metadata catalogue are outside the scope of Project 2; dbt docs and lineage cover documentation. The star schema from Project 1 is kept, but its integer keys are replaced by hash keys and its foreign-key constraints by dbt relationship tests, because ClickHouse has neither sequences nor enforced foreign keys.
 
 ## Why ClickHouse
 
