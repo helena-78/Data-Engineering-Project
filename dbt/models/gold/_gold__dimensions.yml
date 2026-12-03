@@ -27,7 +27,7 @@ models:
       - name: legal_form
         description: Legal form, e.g. Osaühing (tracked, SCD2). Called legal_type in Project 1.
       - name: county
-        description: County, last part of the EHAK address text, e.g. "Harju maakond" (tracked, SCD2).
+        description: County, last part of the EHAK address text, e.g. "Harju maakond" (tracked, SCD2). Empty string when RIK has no address.
       - name: valid_from
         description: Start of this version (snapshot dbt_valid_from, UTC).
         data_tests: [not_null]
@@ -39,7 +39,7 @@ models:
 
   - name: dim_industry
     description: >
-      Industry dimension (Type 1, static): one row per EMTAK section and EMTAK version, plus the unknown
+      Industry dimension (static, versioned): one row per EMTAK section and EMTAK version, plus the unknown
       member. Each fact row gets the section of the report's main activity (silver_report_main_activity).
       Section letters are not comparable across versions (EMTAK 2025 split old J into J and K).
     data_tests:
