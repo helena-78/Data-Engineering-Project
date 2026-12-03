@@ -8,10 +8,12 @@ models:
     description: >
       One row per report_id: the 9 measures pivoted from bronze.rik_report_elements. Only these statement
       tables are read, in this priority order: income statement 'Kasumiaruanne skeem 1' (1), 'Kasumiaruanne
-      skeem 2' (2); balance sheet 'Bilanss' (1), 'Bilanss, detailne' (2), 'Bilanss, kasvava likviidsuse
-      järjekorras' (3); labour note 'Lisa: Tööjõukulud'. Consolidated / Konsolideerimata, Tulemiaruanne
-      (non-profits), liquidation (Likvideerimise*, Lõppbilanss) and cash-flow tables and the PDF placeholder
-      rows (empty elemendi_nimetus) are never used. Reports with none of these tables have no row here.
+      skeem 2' (2), 'Konsolideerimata kasumiaruanne (skeem 1)' (3), 'Konsolideerimata kasumiaruanne (skeem 2)'
+      (4) (a group parent's own figures, docs/bronze_tables.md); balance sheet 'Bilanss' (1), 'Bilanss,
+      detailne' (2), 'Bilanss, kasvava likviidsuse järjekorras' (3); labour note 'Lisa: Tööjõukulud'.
+      Consolidated tables, the other Konsolideerimata tables, Tulemiaruanne (non-profits), liquidation
+      (Likvideerimise*, Lõppbilanss) and cash-flow tables and the PDF placeholder rows (empty
+      elemendi_nimetus) are never used. Reports with none of these tables have no row here.
     columns:
       - name: report_id
         description: RIK annual report id (text, as in bronze).

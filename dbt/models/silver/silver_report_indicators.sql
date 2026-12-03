@@ -5,8 +5,11 @@
 
   * Only allowlisted statement tables are read. When an element appears in several of them, the value of the
     highest-priority table (lowest number) wins: argMinIf(value, priority, condition).
-  * Never read: consolidated / Konsolideerimata, Tulemiaruanne (non-profits), Likvideerimise*, Lõppbilanss,
-    the cash-flow table and the PDF placeholder rows (empty elemendi_nimetus).
+  * Income statement: 'Kasumiaruanne skeem 1', 'skeem 2', then as the lowest priorities the parent company's own
+    figures 'Konsolideerimata kasumiaruanne (skeem 1)' and '(skeem 2)' (docs/bronze_tables.md).
+  * Never read: consolidated, the other Konsolideerimata tables (balance sheet, cash flow), Tulemiaruanne
+    (non-profits), Likvideerimise*, Lõppbilanss, the cash-flow table and the PDF placeholder rows
+    (empty elemendi_nimetus).
   * Values are cast with toDecimal64OrNull: missing or unparsable = NULL, never 0.
   * employee_expense is stored positive: abs(LaborExpense) from 'Lisa: Tööjõukulud'; if that is missing,
     abs(-1 * EmployeeExpense) from the income statement (filed with a minus sign). LaborExpense is filed
@@ -21,6 +24,8 @@ with elements as (
         multiIf(
             tabel = 'Kasumiaruanne skeem 1', 1,
             tabel = 'Kasumiaruanne skeem 2', 2,
+            tabel = 'Konsolideerimata kasumiaruanne (skeem 1)', 3,
+            tabel = 'Konsolideerimata kasumiaruanne (skeem 2)', 4,
             NULL) as income_priority,
         multiIf(
             tabel = 'Bilanss', 1,
@@ -32,6 +37,7 @@ with elements as (
     where elemendi_nimetus != ''
       and tabel in (
           'Kasumiaruanne skeem 1', 'Kasumiaruanne skeem 2',
+          'Konsolideerimata kasumiaruanne (skeem 1)', 'Konsolideerimata kasumiaruanne (skeem 2)',
           'Bilanss', 'Bilanss, detailne', 'Bilanss, kasvava likviidsuse järjekorras',
           'Lisa: Tööjõukulud')
 ),
